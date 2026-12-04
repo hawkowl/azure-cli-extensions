@@ -15,7 +15,7 @@ interactions:
       User-Agent:
       - AZURECLI/2.89.1 azsdk-python-core/1.39.0 Python/3.14.6 (Linux-7.1.8-200.fc44.x86_64-x86_64-with-glibc2.43)
     method: GET
-    uri: https://management.azure.com/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.RedHatOpenShift/locations/eastus/openShiftVersions?api-version=2025-07-25
+    uri: https://management.azure.com/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.RedHatOpenShift/locations/eastus/openShiftVersions?api-version=2026-08-26-preview
   response:
     body:
       string: "{\n    \"value\": [\n        {\n            \"name\": \"4.18.26\",\n
