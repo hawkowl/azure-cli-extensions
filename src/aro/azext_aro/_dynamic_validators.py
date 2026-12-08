@@ -210,6 +210,25 @@ def dyn_validate_subnet_and_route_tables(key):
 
     return _validate_subnet
 
+# Validating that the zones make sense for the SKUs
+def dyn_validate_zones():
+    prog = get_progress_tracker("Validating zones")
+
+    @prog
+    def _validate_zones(cmd, namespace):
+
+        ERROR_KEY = "Zones"
+
+        errs = []
+        # TODO: fetch the VM
+
+        zones = namespace.zones
+        if zones is None:
+            errs.append([ERROR_KEY, "zones", log_entry_type["error"], "zones field is mandatory"])
+
+        return errs
+
+    return _validate_zones
 
 # Validating that the cidr ranges between the master_subnet, worker_subnet,
 # service_cidr and pod_cidr do not overlap at all
@@ -354,9 +373,11 @@ def dyn_validate_version():
 
 def validate_cluster_create(version,
                             resources,
+                            zones,
                             service_principal_ids):
     error_object = []
 
+    error_object.append(dyn_validate_zones())
     error_object.append(dyn_validate_vnet("vnet"))
     error_object.append(dyn_validate_subnet_and_route_tables("master_subnet"))
     error_object.append(dyn_validate_subnet_and_route_tables("worker_subnet"))

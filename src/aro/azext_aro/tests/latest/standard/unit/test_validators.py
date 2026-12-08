@@ -25,7 +25,8 @@ from azext_aro._validators import (
     validate_platform_workload_identities,
     validate_cluster_identity,
     validate_upgradeable_to_format,
-    validate_delete_identities
+    validate_delete_identities,
+    validate_zones
 )
 from azure.cli.core.azclierror import (
     InvalidArgumentValueError, RequiredArgumentMissingError,
@@ -33,6 +34,7 @@ from azure.cli.core.azclierror import (
 )
 from azure.core.exceptions import ResourceNotFoundError
 import pytest
+import re
 
 import azext_aro.vendored_sdks.azure.mgmt.redhatopenshift.models as openshiftcluster
 
@@ -1377,3 +1379,39 @@ def test_validate_delete_identities(test_description, namespace, expected_except
     else:
         with pytest.raises(expected_exception):
             validate_delete_identities(namespace)
+
+
+test_validate_zones_data = [
+    (
+        "should not error if valid zone arguments",
+        Mock(zones="1 2 3"),
+        ["1", "2", "3"],
+        None,
+        None
+    ),
+    (
+        "errors with two zones",
+        Mock(zones="1 2"),
+        None,
+        InvalidArgumentValueError, '--zones must be either "" (non-zonal) or contain a space-separated list of zones (cannot be 2 zones)'
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    "test_description, namespace_mock, expected_zones, expected_exception, expected_exception_message",
+    test_validate_zones_data,
+    ids=[i[0] for i in test_validate_zones_data]
+)
+def test_validate_zones(
+    # Test cases parameters:
+    test_description, namespace_mock, expected_zones, expected_exception, expected_exception_message
+):
+    if expected_exception is None:
+        zones = validate_zones(namespace_mock)
+
+        assert (expected_zones == namespace_mock.zones)
+
+    else:
+        with pytest.raises(expected_exception, match=re.escape(expected_exception_message)):
+            validate_zones(namespace_mock)

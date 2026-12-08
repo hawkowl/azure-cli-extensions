@@ -28,6 +28,7 @@ from azext_aro._validators import (
     validate_cluster_identity_update,
     validate_delete_identities,
     validate_upgradeable_to_format,
+    validate_zones,
 )
 from azure.cli.core.commands.parameters import (
     name_type,
@@ -69,6 +70,10 @@ def load_arguments(self, _):
         c.argument('client_secret',
                    help='Client secret of cluster service principal.',
                    validator=validate_client_secret(isCreate=True))
+
+        c.argument('zones',
+                    help='Availability zones for cluster machines',
+                    validator=validate_zones)
 
         c.argument('version',
                    options_list=['--version', c.deprecate(target='--install-version', redirect='--version', hide=True)],

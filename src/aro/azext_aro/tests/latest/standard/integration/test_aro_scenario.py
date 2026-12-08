@@ -61,6 +61,7 @@ class AroScenarioTests(ScenarioTest):
             'master_subnet_resource': resource_id(subscription=subscription, resource_group=resource_group, namespace='Microsoft.Network', type='virtualNetworks', child_type_1='subnets', name='dev-vnet', child_name_1=master_subnet),
             'worker_subnet_resource': resource_id(subscription=subscription, resource_group=resource_group, namespace='Microsoft.Network', type='virtualNetworks', child_type_1='subnets', name='dev-vnet', child_name_1=worker_subnet),
             'temp_kubeconfig_path': temp_kubeconfig_path,
+            'zones': '1 2 3',
         })
 
         self.cmd('network vnet create -g {rg} -n dev-vnet --address-prefixes 10.0.0.0/9')
@@ -70,16 +71,17 @@ class AroScenarioTests(ScenarioTest):
 
         # aro validate
         with mock.patch('azext_aro._rbac._gen_uuid', side_effect=self.create_guid):
-            self.cmd('aro validate -g {rg} -n {name} --client-id {aro_csp} --client-secret {aro_csp_pass} --master-subnet {master_subnet_resource} --worker-subnet {worker_subnet_resource} --subscription {subscription}')
+            self.cmd('aro validate -g {rg} -n {name} --client-id {aro_csp} --client-secret {aro_csp_pass} --master-subnet {master_subnet_resource} --worker-subnet {worker_subnet_resource} --subscription {subscription} --zones "{zones}"')
 
         # aro create
         with mock.patch('azext_aro._rbac._gen_uuid', side_effect=self.create_guid):
-            self.cmd('aro create -g {rg} -n {name} --client-id {aro_csp} --client-secret {aro_csp_pass} --master-subnet {master_subnet_resource} --worker-subnet {worker_subnet_resource} --subscription {subscription} --tags test=create', checks=[
+            self.cmd('aro create -g {rg} -n {name} --client-id {aro_csp} --client-secret {aro_csp_pass} --master-subnet {master_subnet_resource} --worker-subnet {worker_subnet_resource} --subscription {subscription} --zones "{zones}" --tags test=create', checks=[
                 self.check('tags.test', 'create'),
                 self.check('name', '{name}'),
                 self.check('masterProfile.subnetId', '{master_subnet_resource}'),
                 self.check('workerProfiles[0].subnetId', '{worker_subnet_resource}'),
-                self.check('provisioningState', 'Succeeded')
+                self.check('provisioningState', 'Succeeded'),
+                self.check('zones', ['1', '2', '3'])
             ])
 
         # aro list-credentials
@@ -153,6 +155,7 @@ class AroScenarioTests(ScenarioTest):
             "temp_kubeconfig_path": temp_kubeconfig_path,
             "version": "4.18.34",
             "vnet_name": "dev-vnet",
+            "zones": "1 2 3",
         })
 
         self.cmd("network vnet create -g {rg} -n {vnet_name} --address-prefixes 10.0.0.0/9")
@@ -163,12 +166,13 @@ class AroScenarioTests(ScenarioTest):
         with mock.patch("azext_aro._rbac._gen_uuid", side_effect=self.create_guid):
 
             # aro create
-            self.cmd('aro create -g {rg} -n {name} --enable-mi --version {version} --vnet {vnet_name} --master-subnet {master_subnet_resource} --worker-subnet {worker_subnet_resource} --subscription {subscription} --tags test=create', checks=[
+            self.cmd('aro create -g {rg} -n {name} --enable-mi --version {version} --vnet {vnet_name} --master-subnet {master_subnet_resource} --worker-subnet {worker_subnet_resource} --subscription {subscription} --zones "{zones}" --tags test=create', checks=[
                 self.check('tags.test', 'create'),
                 self.check('name', '{name}'),
                 self.check('masterProfile.subnetId', '{master_subnet_resource}'),
                 self.check('workerProfiles[0].subnetId', '{worker_subnet_resource}'),
-                self.check('provisioningState', 'Succeeded')
+                self.check('provisioningState', 'Succeeded'),
+                self.check('zones', ['1', '2', '3'])
             ])
 
             self.cmd("aro delete -y -g {rg} -n {name} --subscription {subscription} --delete-identities", expect_failure=False)

@@ -422,3 +422,17 @@ def is_valid_identity_resource_id(rid):
     parsed = parse_resource_id(rid)
     return parsed['namespace'] == 'Microsoft.ManagedIdentity' and \
         parsed['type'] == 'userAssignedIdentities'
+
+def validate_zones(namespace):
+    if namespace.zones == None:
+        raise InvalidArgumentValueError('--zones must be supplied')
+
+    split_zones = namespace.zones.split(" ")
+
+    if len(split_zones) == 2:
+        raise InvalidArgumentValueError('--zones must be either "" (non-zonal) or contain a space-separated list of zones (cannot be 2 zones)')
+
+    # save the split zones
+    namespace.zones = split_zones
+
+    return

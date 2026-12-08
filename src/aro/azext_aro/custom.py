@@ -119,7 +119,8 @@ def aro_create(*,  # pylint: disable=too-many-locals
                mi_user_assigned=None,
                tags=None,
                version=None,
-               no_wait=False):
+               no_wait=False,
+               zones=None):
 
     if not rp_mode_development():
         resource_client = get_mgmt_service_client(
@@ -149,6 +150,7 @@ def aro_create(*,  # pylint: disable=too-many-locals
              pod_cidr=pod_cidr,
              service_cidr=service_cidr,
              enable_managed_identity=enable_managed_identity,
+             zones=zones,
              warnings_as_text=True)
 
     subscription_id = get_subscription_id(cmd.cli_ctx)
@@ -189,6 +191,7 @@ def aro_create(*,  # pylint: disable=too-many-locals
     oc = openshiftcluster.OpenShiftCluster(
         location=location,
         tags=tags,
+        zones=zones,
         cluster_profile=openshiftcluster.ClusterProfile(
             pull_secret=pull_secret or "",
             domain=domain or random_id,
@@ -327,6 +330,7 @@ def validate(*,  # pylint: disable=too-many-locals
              enable_managed_identity=False,
              platform_workload_identities=None,  # pylint: disable=unused-argument
              mi_user_assigned=None,  # pylint: disable=unused-argument
+             zones=None,
              warnings_as_text=False) -> None:
 
     class mockoc:  # pylint: disable=too-few-public-methods
@@ -376,6 +380,7 @@ def validate(*,  # pylint: disable=too-many-locals
 
     error_objects = validate_cluster_create(version,
                                             resources,
+                                            zones,
                                             sp_obj_ids)
     errors_and_warnings = []
     for error_func in error_objects:
@@ -409,6 +414,7 @@ def aro_validate(*,  # pylint: disable=too-many-locals,too-many-statements
                  service_cidr=None,
                  enable_managed_identity=False,
                  platform_workload_identities=None,
+                 zones=None,
                  mi_user_assigned=None) -> None:
 
     validate(cmd=cmd,
@@ -430,6 +436,7 @@ def aro_validate(*,  # pylint: disable=too-many-locals,too-many-statements
              enable_managed_identity=enable_managed_identity,
              platform_workload_identities=platform_workload_identities,
              mi_user_assigned=mi_user_assigned,
+             zones=zones,
              warnings_as_text=False)
 
 
